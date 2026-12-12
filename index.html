@@ -1312,7 +1312,7 @@
   <script id="hostel-client-preset" type="application/json">
   {
   "isClientClean": true,
-  "storageKey": "hostel_client_hostel_7h550",
+  "storageKey": "hostel_client_hostel_c6zy7",
   "hostelName": "शांताई गर्ल्स हॉस्टेल",
   "hostelSub": "नांदेड",
   "logo": "https://res.cloudinary.com/iaivjboj/image/upload/v1796985722/wchmwmi15hbl3fmlnebz.jpg",
@@ -1328,7 +1328,7 @@
   "visitingHours": "सकाळी ९:०० ते सायं. ७:००",
   "address": "",
   "firebaseUrl": "https://savali-gold-default-rtdb.firebaseio.com",
-  "hostelId": "hostel_7h550",
+  "hostelId": "hostel_c6zy7",
   "cloudName": "iaivjboj",
   "uploadPreset": "mduo1uij",
   "rooms": [
@@ -1469,7 +1469,7 @@
       margin: 0;
       min-height: 100vh;
       overflow-x: clip;
-      padding-bottom: 88px;
+      padding-bottom: 92px;
       overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
       background: var(--t-bg);
@@ -1570,8 +1570,8 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .sync-badge.live { background: rgba(22, 163, 74, 0.48); border-color: #BBF7D0; }
-    .sync-badge.offline { background: rgba(217, 119, 6, 0.55); border-color: #FEF3C7; }
+    .sync-badge.live { background: rgba(22, 163, 74, 0.50); border-color: #BBF7D0; }
+    .sync-badge.offline { background: rgba(217, 119, 6, 0.58); border-color: #FEF3C7; }
 
     /* Slim Announcement Bar (30px, NO edit button) */
     .marquee-bar {
@@ -1855,7 +1855,7 @@
       position: relative;
       width: 100%;
       height: 310px;
-      min-height: 300px;
+      min-height: 310px;
       flex-shrink: 0;
       border-radius: 18px;
       overflow: hidden;
@@ -2071,7 +2071,13 @@
   (function () {
     'use strict';
 
-    // 1. SAFE STORAGE & PRESET CONFIG
+    // LOCKED CLOUD DEFAULTS (NEVER BLANK)
+    var DEFAULT_FB_URL = 'https://savali-gold-default-rtdb.firebaseio.com';
+    var DEFAULT_CLOUD_NAME = 'iaivjboj';
+    var DEFAULT_UPLOAD_PRESET = 'mduo1uij';
+    var DEFAULT_DEMO_ID = 'savali_hostel_demo';
+
+    // 1. SAFE STORAGE
     var SafeStore = (function () {
       var mem = {};
       return {
@@ -2085,10 +2091,15 @@
       };
     })();
 
+    function cleanId(id) {
+      var c = String(id || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+      return c || 'hostel_' + Math.floor(1000 + Math.random() * 9000);
+    }
+
     function readPreset() {
       var def = {
         isClientClean: false,
-        storageKey: 'savali_hostel_pro_v10',
+        storageKey: 'savali_hostel_pro_v11',
         hostelName: 'सावली गर्ल्स हॉस्टेल',
         hostelSub: 'सुरक्षित, स्वच्छ आणि घरगुती निवास',
         logo: '',
@@ -2103,15 +2114,22 @@
         wardenWhatsapp: '9822112233',
         visitingHours: 'सकाळी ९:०० ते सायं. ७:००',
         address: 'विद्यानगर, कॉलेज रोड, मुख्य चौक',
-        firebaseUrl: 'https://savali-gold-default-rtdb.firebaseio.com',
-        hostelId: 'savali_hostel_demo',
-        cloudName: 'iaivjboj',
-        uploadPreset: 'mduo1uij'
+        firebaseUrl: DEFAULT_FB_URL,
+        hostelId: DEFAULT_DEMO_ID,
+        cloudName: DEFAULT_CLOUD_NAME,
+        uploadPreset: DEFAULT_UPLOAD_PRESET
       };
       try {
         var el = document.getElementById('hostel-client-preset');
         if (el && el.textContent) {
-          return Object.assign({}, def, JSON.parse(el.textContent));
+          var parsed = JSON.parse(el.textContent);
+          var m = Object.assign({}, def, parsed);
+          m.firebaseUrl = String(m.firebaseUrl || '').trim().replace(/\/+$/, '') || DEFAULT_FB_URL;
+          m.cloudName = String(m.cloudName || '').trim() || DEFAULT_CLOUD_NAME;
+          m.uploadPreset = String(m.uploadPreset || '').trim() || DEFAULT_UPLOAD_PRESET;
+          m.hostelId = cleanId(m.hostelId || DEFAULT_DEMO_ID);
+          if (!m.isClientClean && m.hostelId === 'savali_girls_hostel_demo') m.hostelId = DEFAULT_DEMO_ID;
+          return m;
         }
       } catch (e) {}
       return def;
@@ -2174,10 +2192,6 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
     function digits10(p) { return String(p || '').replace(/[^0-9]/g, '').slice(-10); }
-    function cleanId(id) {
-      var c = String(id || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-      return c || 'hostel_' + Math.floor(1000 + Math.random() * 9000);
-    }
 
     function svgCard(c1, c2, emoji, title, sub) {
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">' +
@@ -2248,10 +2262,10 @@
         wardenWhatsapp: PRESET.wardenWhatsapp || PRESET.wardenPhone || '9822112233',
         visitingHours: PRESET.visitingHours || 'सकाळी ९:०० ते सायं. ७:००',
         address: PRESET.address || 'विद्यानगर, कॉलेज रोड',
-        firebaseUrl: PRESET.firebaseUrl || 'https://savali-gold-default-rtdb.firebaseio.com',
-        hostelId: cleanId(PRESET.hostelId || 'savali_hostel_demo'),
-        cloudName: PRESET.cloudName || 'iaivjboj',
-        uploadPreset: PRESET.uploadPreset || 'mduo1uij'
+        firebaseUrl: String(PRESET.firebaseUrl || '').trim().replace(/\/+$/, '') || DEFAULT_FB_URL,
+        hostelId: cleanId(PRESET.hostelId || DEFAULT_DEMO_ID),
+        cloudName: String(PRESET.cloudName || '').trim() || DEFAULT_CLOUD_NAME,
+        uploadPreset: String(PRESET.uploadPreset || '').trim() || DEFAULT_UPLOAD_PRESET
       };
 
       var rooms = Array.isArray(PRESET.rooms) && PRESET.rooms.length ? PRESET.rooms : [
@@ -2313,10 +2327,28 @@
     function normalizeData(raw) {
       var def = makeInitialData();
       if (!raw || typeof raw !== 'object') return def;
+      var ms = Object.assign({}, def.settings, raw.settings || {});
+
+      ms.firebaseUrl = String(ms.firebaseUrl || '').trim().replace(/\/+$/, '') || PRESET.firebaseUrl || DEFAULT_FB_URL;
+      ms.cloudName = String(ms.cloudName || '').trim() || PRESET.cloudName || DEFAULT_CLOUD_NAME;
+      ms.uploadPreset = String(ms.uploadPreset || '').trim() || PRESET.uploadPreset || DEFAULT_UPLOAD_PRESET;
+      ms.hostelId = cleanId(ms.hostelId || PRESET.hostelId || DEFAULT_DEMO_ID);
+
+      if (!PRESET.isClientClean && ms.hostelId === 'savali_girls_hostel_demo') {
+        ms.hostelId = DEFAULT_DEMO_ID;
+      }
+
+      if (PRESET.isClientClean) {
+        ms.firebaseUrl = String(PRESET.firebaseUrl || '').trim().replace(/\/+$/, '') || DEFAULT_FB_URL;
+        ms.hostelId = cleanId(PRESET.hostelId || ms.hostelId);
+        ms.cloudName = String(PRESET.cloudName || '').trim() || DEFAULT_CLOUD_NAME;
+        ms.uploadPreset = String(PRESET.uploadPreset || '').trim() || DEFAULT_UPLOAD_PRESET;
+      }
+
       return {
         _updatedAt: Number(raw._updatedAt) || 0,
         _syncBy: String(raw._syncBy || ''),
-        settings: Object.assign({}, def.settings, raw.settings || {}),
+        settings: ms,
         rooms: Array.isArray(raw.rooms) && raw.rooms.length ? raw.rooms : def.rooms,
         students: Array.isArray(raw.students) ? raw.students : [],
         rents: Array.isArray(raw.rents) ? raw.rents : [],
@@ -2333,17 +2365,14 @@
       try {
         var s = SafeStore.get(PRESET.storageKey);
         var loaded = s ? normalizeData(JSON.parse(s)) : makeInitialData();
-        if (!PRESET.isClientClean && loaded.settings && loaded.settings.hostelId === 'savali_girls_hostel_demo') {
-          loaded.settings.hostelId = 'savali_hostel_demo';
-          SafeStore.set(PRESET.storageKey, JSON.stringify(loaded));
-        }
+        SafeStore.set(PRESET.storageKey, JSON.stringify(loaded));
         return loaded;
       } catch (e) {
         return makeInitialData();
       }
     })();
 
-    // 5. ROCK-SOLID REAL-TIME SYNC ENGINE (AUTO-SAVE + REPUSH + 3s POLL + 8s SSE RECONNECT)
+    // 5. REAL-TIME SYNC ENGINE (MONOTONIC TS + REPUSH + 3s POLL + 8s SSE RECONNECT)
     var sync = {
       live: false,
       lastTs: Number(data._updatedAt) || 0,
@@ -2351,7 +2380,7 @@
       pushing: false,
       repush: false,
       sse: null,
-      sseRetryTmr: null,
+      sseRetry: null,
       pollTmr: null,
       pending: null,
       scrolling: false,
@@ -2359,8 +2388,8 @@
     };
 
     function fbBase() {
-      var u = String(data.settings.firebaseUrl || '').trim().replace(/\/+$/, '');
-      return u ? (u + '/hostel_clients/' + cleanId(data.settings.hostelId)) : '';
+      var u = String(data.settings.firebaseUrl || '').trim().replace(/\/+$/, '') || DEFAULT_FB_URL;
+      return u + '/hostel_clients/' + cleanId(data.settings.hostelId || DEFAULT_DEMO_ID);
     }
 
     function setSyncUI(isLive) {
@@ -2398,7 +2427,7 @@
       }
       var sy = window.scrollY || 0;
       data = normalizeData(remote);
-      sync.lastTs = Number(data._updatedAt) || Date.now();
+      sync.lastTs = Math.max(sync.lastTs, Number(data._updatedAt) || Date.now());
       sync.pending = null;
       SafeStore.set(PRESET.storageKey, JSON.stringify(data));
       applyTheme(data.settings.theme || 'rose');
@@ -2416,8 +2445,12 @@
         var j = await r.json();
         if (j && typeof j === 'object' && (j.settings || j.rooms || j.students)) {
           applyRemote(j, !!force);
+          setSyncUI(true);
+        } else if (!j && PRESET.isClientClean) {
+          await pushCloud(true);
+        } else {
+          setSyncUI(true);
         }
-        setSyncUI(true);
         if (!silent) toast('✅ क्लाउड डेटा सिंक झाला!');
       } catch (e) {
         setSyncUI(false);
@@ -2432,6 +2465,7 @@
         return;
       }
       sync.pushing = true;
+      sync.repush = false;
       try {
         var r = await fetch(b + '.json', {
           method: 'PUT',
@@ -2439,22 +2473,19 @@
           body: JSON.stringify(data)
         });
         if (!r.ok) throw new Error();
-        if (!sync.repush) {
-          sync.dirty = false;
-          SafeStore.set(PRESET.storageKey + '_d', '0');
-        }
+        sync.dirty = false;
+        SafeStore.set(PRESET.storageKey + '_d', '0');
         setSyncUI(true);
         if (!silent) toast('✅ क्लाउडवर सेव्ह झाले!');
       } catch (e) {
         sync.dirty = true;
         SafeStore.set(PRESET.storageKey + '_d', '1');
         setSyncUI(false);
-      } finally {
-        sync.pushing = false;
-        if (sync.repush) {
-          sync.repush = false;
-          pushCloud(true);
-        }
+      }
+      sync.pushing = false;
+      if (sync.repush) {
+        sync.repush = false;
+        pushCloud(true);
       }
     }
 
@@ -2471,32 +2502,30 @@
 
     function connectSSE() {
       if (sync.sse) { try { sync.sse.close(); } catch (e) {} sync.sse = null; }
-      if (sync.sseRetryTmr) { clearTimeout(sync.sseRetryTmr); sync.sseRetryTmr = null; }
+      if (sync.sseRetry) { clearTimeout(sync.sseRetry); sync.sseRetry = null; }
       var b = fbBase();
       if (!b || typeof window.EventSource === 'undefined') return;
       try {
         var es = new EventSource(b + '.json');
         sync.sse = es;
         es.onopen = function () { setSyncUI(true); };
-        var onEvt = function (ev) {
+        es.addEventListener('put', function (ev) {
           try {
             var pkt = JSON.parse(ev.data);
-            if (pkt && pkt.path === '/' && pkt.data && typeof pkt.data === 'object' && (pkt.data.settings || pkt.data.rooms || pkt.data.students)) {
-              applyRemote(pkt.data, false);
-            } else if (pkt && pkt.path && pkt.path !== '/') {
-              pullCloud(true, false);
-            }
+            if (pkt && pkt.path === '/' && pkt.data && pkt.data.settings) applyRemote(pkt.data, false);
+            else if (pkt && pkt.path && pkt.path !== '/') pullCloud(true, false);
           } catch (e) {}
-        };
-        es.addEventListener('put', onEvt);
-        es.addEventListener('patch', onEvt);
+        });
+        es.addEventListener('patch', function () {
+          pullCloud(true, false);
+        });
         es.onerror = function () {
           try { es.close(); } catch (e) {}
-          if (sync.sse === es) sync.sse = null;
-          if (navigator.onLine && !sync.sseRetryTmr) {
-            sync.sseRetryTmr = setTimeout(function () {
-              sync.sseRetryTmr = null;
-              if (navigator.onLine) connectSSE();
+          sync.sse = null;
+          if (!sync.sseRetry) {
+            sync.sseRetry = setTimeout(function () {
+              sync.sseRetry = null;
+              if (!document.hidden && navigator.onLine) connectSSE();
             }, 8000);
           }
         };
@@ -2504,21 +2533,10 @@
     }
 
     function startSyncEngine() {
-      if (sync.sse) { try { sync.sse.close(); } catch (e) {} sync.sse = null; }
-      if (sync.sseRetryTmr) { clearTimeout(sync.sseRetryTmr); sync.sseRetryTmr = null; }
-      if (sync.pollTmr) { clearInterval(sync.pollTmr); sync.pollTmr = null; }
-      var b = fbBase();
-      if (!b) { setSyncUI(false); return; }
-
-      if (sync.dirty) {
-        pushCloud(true).then(function () { pullCloud(true, false); });
-      } else {
-        pullCloud(true, false);
-      }
-
+      if (sync.pollTmr) clearInterval(sync.pollTmr);
+      pullCloud(true, false);
       connectSSE();
 
-      // 3-second lightweight polling fallback
       sync.pollTmr = setInterval(async function () {
         if (document.hidden || !navigator.onLine) return;
         if (sync.dirty && !sync.pushing) { await pushCloud(true); return; }
@@ -2528,14 +2546,9 @@
           var r = await fetch(base + '/_updatedAt.json', { cache: 'no-store' });
           if (!r.ok) return;
           var ts = Number(await r.json()) || 0;
-          if ((ts > 0 && ts > sync.lastTs) || (sync.lastTs === 0 && ts > 0)) {
-            await pullCloud(true, false);
-          } else {
-            setSyncUI(true);
-          }
-        } catch (e) {
-          setSyncUI(false);
-        }
+          if (ts > sync.lastTs) await pullCloud(true, false);
+          else setSyncUI(true);
+        } catch (e) { setSyncUI(false); }
       }, 3000);
     }
 
@@ -2600,8 +2613,7 @@
       var s = { P: 0, A: 0, L: 0, V: 0, pend: 0 };
       data.students.forEach(function (st) {
         var r = map[st.id];
-        if (!r || !r.status) s.pend++;
-        else if (s[r.status] !== undefined) s[r.status]++;
+        if (!r || !r.status) s.pend++; else if (s[r.status] !== undefined) s[r.status]++;
       });
       return s;
     }
@@ -2645,8 +2657,8 @@
 
     async function uploadImg(file, maxDim) {
       var comp = await compressImg(file, maxDim || 1080, 0.72);
-      var cn = String(data.settings.cloudName || 'iaivjboj').trim();
-      var up = String(data.settings.uploadPreset || 'mduo1uij').trim();
+      var cn = String(data.settings.cloudName || DEFAULT_CLOUD_NAME).trim();
+      var up = String(data.settings.uploadPreset || DEFAULT_UPLOAD_PRESET).trim();
       try {
         var fd = new FormData();
         fd.append('file', comp.blob || comp.dataUrl, 'img.jpg');
@@ -2698,7 +2710,7 @@
       var cur = list[ui.slide] || null;
       var cats = ['सर्व'].concat(GAL_CATS);
       var catBar = '<div class="cat-bar">' + cats.map(function (c) {
-        return '<button type="button" class="cat-pill ' + (ui.galCat === c ? 'active' : '') + '" onclick="APP.setGalCat(\'' + esc(c) + '\')">' + esc(c) + '</button>';
+        return '<button type="button" class="cat-pill ' + (ui.galCat === c ? 'active' : '') + '" data-galcat="' + esc(c) + '" onclick="APP.setGalCat(this.dataset.galcat)">' + esc(c) + '</button>';
       }).join('') + '</div>';
       if (!cur) return catBar + '<div class="card p-4 text-center muted font-bold">या विभागात फोटो नाहीत.</div>';
 
@@ -2756,7 +2768,7 @@
           data.rooms.map(function (r) {
             var occ = roomOcc(r.id), free = Math.max(0, (Number(r.capacity) || 0) - occ);
             return '<div class="card p-3 stack-sm"><div class="flex justify-between items-center"><div><div class="text-base font-black theme-text">रूम ' + esc(r.roomNo) + ' (' + esc(r.type) + ')</div><div class="text-xs muted">' + esc(r.facilities) + '</div></div><span class="badge ' + (free > 0 ? 'badge-green' : 'badge-red') + '">' + (free > 0 ? '🟢 ' + free + ' रिकामे' : '🔴 भरली') + '</span></div>' +
-              '<div class="flex justify-between items-center"><div class="text-base font-black" style="color:#15803D;">' + fmtINR(r.rent) + '/महिना <span class="text-xs muted">(डिपॉझिट ' + fmtINR(r.deposit) + ')</span></div><button type="button" class="btn-main btn-sm" onclick="APP.bookType(\'' + esc(r.type) + '\')">बुक करा</button></div></div>';
+              '<div class="flex justify-between items-center"><div class="text-base font-black" style="color:#15803D;">' + fmtINR(r.rent) + '/महिना <span class="text-xs muted">(डिपॉझिट ' + fmtINR(r.deposit) + ')</span></div><button type="button" class="btn-main btn-sm" data-rtype="' + esc(r.type) + '" onclick="APP.bookType(this.dataset.rtype)">बुक करा</button></div></div>';
           }).join('');
       } else if (ui.pubTab === 'mess') {
         mc.innerHTML = messHTML();
@@ -2803,7 +2815,7 @@
           '<div class="card p-3 stack-sm"><div class="flex justify-between items-center"><span class="text-sm font-black theme-text">📩 नवीन चौकशी यादी</span><span class="badge badge-amber">' + data.inquiries.length + '</span></div>' +
             (data.inquiries.length ? data.inquiries.map(function (iq) {
               var wa = 'https://wa.me/91' + digits10(iq.mobile) + '?text=' + encodeURIComponent('नमस्कार, *' + data.settings.hostelName + '* मधून ' + iq.studentName + ' यांच्या चौकशीबद्दल संपर्क.');
-              return '<div class="card p-2 stack-sm"><div class="flex justify-between"><strong class="text-xs">' + esc(iq.studentName) + ' (' + esc(iq.roomType) + ')</strong><span class="text-xs muted">' + fmtDate(iq.createdAt) + '</span></div><div class="text-xs muted">' + esc(iq.college) + ' • 📞 ' + esc(iq.mobile) + '</div><div class="grid grid-2 gap-1"><a href="' + wa + '" target="_blank" rel="noopener" class="btn btn-green btn-sm">📲 WhatsApp</a><button type="button" class="btn-red btn-sm" onclick="APP.delInq(\'' + esc(iq.id) + '\')">🗑️ काढा</button></div></div>';
+              return '<div class="card p-2 stack-sm"><div class="flex justify-between"><strong class="text-xs">' + esc(iq.studentName) + ' (' + esc(iq.roomType) + ')</strong><span class="text-xs muted">' + fmtDate(iq.createdAt) + '</span></div><div class="text-xs muted">' + esc(iq.college) + ' • 📞 ' + esc(iq.mobile) + '</div><div class="grid grid-2 gap-1"><a href="' + wa + '" target="_blank" rel="noopener" class="btn btn-green btn-sm">📲 WhatsApp</a><button type="button" class="btn-red btn-sm" data-id="' + esc(iq.id) + '" onclick="APP.delInq(this.dataset.id)">🗑️ काढा</button></div></div>';
             }).join('') : '<div class="text-xs muted text-center">अद्याप चौकशी नाही.</div>') +
           '</div>';
       } else if (ui.admTab === 'roll') {
@@ -2815,35 +2827,35 @@
             '<div class="grid grid-2 gap-2"><input type="date" class="inp" value="' + esc(d) + '" onchange="APP.setRollDate(this.value)" /><select class="inp" onchange="APP.setRollRoom(this.value)">' + roomOpts + '</select></div>' +
             '<button type="button" class="btn-green btn-sm w-full" onclick="APP.markAllP()">✅ सर्वांना हजर करा (सुट्टीवरील वगळून)</button>' +
           '</div>' +
-          list.map(function (st) {
+          (list.length ? list.map(function (st) {
             var rm = roomById(st.roomId), rec = map[st.id] || { status: '', note: '', alertSentAt: '' };
             var needWa = rec.status === 'A' || rec.status === 'L';
             return '<div class="card p-3 stack-sm">' +
               '<div class="flex justify-between items-center"><div><div class="text-sm font-black">' + esc(st.name) + '</div><div class="text-xs muted">रूम ' + (rm ? esc(rm.roomNo) : '-') + ' • पालक: ' + esc(st.parentName) + '</div></div>' + (rec.alertSentAt ? '<span class="badge badge-green">✔️ अलर्ट ' + esc(rec.alertSentAt) + '</span>' : '') + '</div>' +
               '<div class="grid grid-4 gap-1">' +
-                '<button type="button" class="btn-sm ' + (rec.status === 'P' ? 'btn-green' : 'btn-neutral') + '" onclick="APP.setRoll(\'' + esc(st.id) + '\',\'P\')">✅ हजर</button>' +
-                '<button type="button" class="btn-sm ' + (rec.status === 'A' ? 'btn-red' : 'btn-neutral') + '" onclick="APP.setRoll(\'' + esc(st.id) + '\',\'A\')">❌ गैरहजर</button>' +
-                '<button type="button" class="btn-sm ' + (rec.status === 'L' ? 'btn-amber' : 'btn-neutral') + '" onclick="APP.setRoll(\'' + esc(st.id) + '\',\'L\')">⏰ उशिरा</button>' +
-                '<button type="button" class="btn-sm ' + (rec.status === 'V' ? 'btn-blue' : 'btn-neutral') + '" onclick="APP.setRoll(\'' + esc(st.id) + '\',\'V\')">🏡 सुट्टी</button>' +
+                '<button type="button" class="btn-sm ' + (rec.status === 'P' ? 'btn-green' : 'btn-neutral') + '" data-sid="' + esc(st.id) + '" onclick="APP.setRoll(this.dataset.sid,\'P\')">✅ हजर</button>' +
+                '<button type="button" class="btn-sm ' + (rec.status === 'A' ? 'btn-red' : 'btn-neutral') + '" data-sid="' + esc(st.id) + '" onclick="APP.setRoll(this.dataset.sid,\'A\')">❌ गैरहजर</button>' +
+                '<button type="button" class="btn-sm ' + (rec.status === 'L' ? 'btn-amber' : 'btn-neutral') + '" data-sid="' + esc(st.id) + '" onclick="APP.setRoll(this.dataset.sid,\'L\')">⏰ उशिरा</button>' +
+                '<button type="button" class="btn-sm ' + (rec.status === 'V' ? 'btn-blue' : 'btn-neutral') + '" data-sid="' + esc(st.id) + '" onclick="APP.setRoll(this.dataset.sid,\'V\')">🏡 सुट्टी</button>' +
               '</div>' +
-              (needWa ? '<input class="inp" style="min-height:38px;font-size:13px;" value="' + esc(rec.note || '') + '" placeholder="वेळ / कारण लिहा..." onchange="APP.setRollNote(\'' + esc(st.id) + '\',this.value)" /><button type="button" class="btn-green btn-sm w-full" onclick="APP.sendRollWa(\'' + esc(st.id) + '\')">📲 पालकांना WhatsApp अलर्ट पाठवा</button>' : '') +
+              (needWa ? '<input class="inp" style="min-height:38px;font-size:13px;" value="' + esc(rec.note || '') + '" placeholder="वेळ / कारण लिहा..." data-sid="' + esc(st.id) + '" onchange="APP.setRollNote(this.dataset.sid,this.value)" /><button type="button" class="btn-green btn-sm w-full" data-sid="' + esc(st.id) + '" onclick="APP.sendRollWa(this.dataset.sid)">📲 पालकांना WhatsApp अलर्ट पाठवा</button>' : '') +
             '</div>';
-          }).join('');
+          }).join('') : '<div class="card p-4 text-center muted font-bold">कोणतीही विद्यार्थिनी नोंदणीकृत नाही.</div>');
       } else if (ui.admTab === 'rooms') {
         mc.innerHTML = '<button type="button" class="btn-main w-full" onclick="APP.openRoomMod(\'\')">➕ नवीन रूम जोडा</button>' +
           data.rooms.map(function (r) {
             var occ = roomOcc(r.id);
-            return '<div class="card p-3 flex justify-between items-center"><div><div class="text-base font-black theme-text">रूम ' + esc(r.roomNo) + ' (' + esc(r.type) + ')</div><div class="text-xs muted">भरलेले: ' + occ + '/' + r.capacity + ' • भाडे: ' + fmtINR(r.rent) + '</div></div><div class="flex gap-1"><button type="button" class="btn-neutral btn-sm" onclick="APP.openRoomMod(\'' + esc(r.id) + '\')">✏️</button><button type="button" class="btn-red btn-sm" onclick="APP.delRoom(\'' + esc(r.id) + '\')">🗑️</button></div></div>';
+            return '<div class="card p-3 flex justify-between items-center"><div><div class="text-base font-black theme-text">रूम ' + esc(r.roomNo) + ' (' + esc(r.type) + ')</div><div class="text-xs muted">भरलेले: ' + occ + '/' + r.capacity + ' • भाडे: ' + fmtINR(r.rent) + '</div></div><div class="flex gap-1"><button type="button" class="btn-neutral btn-sm" data-id="' + esc(r.id) + '" onclick="APP.openRoomMod(this.dataset.id)">✏️</button><button type="button" class="btn-red btn-sm" data-id="' + esc(r.id) + '" onclick="APP.delRoom(this.dataset.id)">🗑️</button></div></div>';
           }).join('');
       } else if (ui.admTab === 'stu') {
         mc.innerHTML = '<button type="button" class="btn-main w-full" onclick="APP.openStuMod(\'\')">➕ नवीन विद्यार्थिनी नोंदणी</button>' +
-          data.students.map(function (st) {
+          (data.students.length ? data.students.map(function (st) {
             var rm = roomById(st.roomId);
             return '<div class="card p-3 stack-sm">' +
               '<div class="flex items-center gap-2"><div class="avatar">' + (st.photo ? '<img src="' + esc(st.photo) + '" alt="" />' : '👩') + '</div><div class="min-w-0 flex-1"><div class="text-sm font-black truncate">' + esc(st.name) + '</div><div class="text-xs muted">रूम ' + (rm ? esc(rm.roomNo) : '-') + ' • ' + esc(st.mobile) + ' (पिन: ' + esc(st.studentPin) + ')</div><div class="text-xs muted">पालक: ' + esc(st.parentMobile) + ' (पिन: ' + esc(st.parentPin) + ')</div></div><span class="badge ' + (st.status === 'गावी गेली आहे' ? 'badge-amber' : 'badge-green') + '">' + esc(st.status) + '</span></div>' +
-              '<div class="grid grid-3 gap-1"><button type="button" class="btn-amber btn-sm" onclick="APP.openLeaveMod(\'' + esc(st.id) + '\')">🏡 सुट्टी</button><button type="button" class="btn-neutral btn-sm" onclick="APP.openStuMod(\'' + esc(st.id) + '\')">✏️ एडिट</button><button type="button" class="btn-red btn-sm" onclick="APP.delStu(\'' + esc(st.id) + '\')">🗑️</button></div>' +
+              '<div class="grid grid-3 gap-1"><button type="button" class="btn-amber btn-sm" data-id="' + esc(st.id) + '" onclick="APP.openLeaveMod(this.dataset.id)">🏡 सुट्टी</button><button type="button" class="btn-neutral btn-sm" data-id="' + esc(st.id) + '" onclick="APP.openStuMod(this.dataset.id)">✏️ एडिट</button><button type="button" class="btn-red btn-sm" data-id="' + esc(st.id) + '" onclick="APP.delStu(this.dataset.id)">🗑️</button></div>' +
             '</div>';
-          }).join('');
+          }).join('') : '<div class="card p-4 text-center muted font-bold">अद्याप विद्यार्थिनी नोंदणी नाही.</div>');
       } else if (ui.admTab === 'rent') {
         var m = ui.rentMonth;
         var list = data.students.filter(function (st) {
@@ -2852,12 +2864,12 @@
         });
         mc.innerHTML =
           '<div class="card p-3 grid grid-2 gap-2"><input type="month" class="inp" value="' + esc(m) + '" onchange="APP.setRentMonth(this.value)" /><select class="inp" onchange="APP.setRentFilt(this.value)"><option value="ALL"' + (ui.rentFilter === 'ALL' ? ' selected' : '') + '>सर्व</option><option value="PAID"' + (ui.rentFilter === 'PAID' ? ' selected' : '') + '>✅ जमा</option><option value="PENDING"' + (ui.rentFilter === 'PENDING' ? ' selected' : '') + '>❌ बाकी</option></select></div>' +
-          list.map(function (st) {
+          (list.length ? list.map(function (st) {
             var rp = rentFor(st.id, m), rm = roomById(st.roomId);
             var rem = 'https://wa.me/91' + digits10(st.parentMobile) + '?text=' + encodeURIComponent('नमस्कार, *' + data.settings.hostelName + '*: ' + st.name + ' यांचे ' + m + ' महिन्याचे भाडे ' + fmtINR(st.monthlyRent) + ' बाकी आहे. कृपया जमा करावे.');
             return '<div class="card p-3 stack-sm"><div class="flex justify-between items-center"><div><div class="text-sm font-black">' + esc(st.name) + '</div><div class="text-xs muted">रूम ' + (rm ? esc(rm.roomNo) : '-') + ' • ' + fmtINR(st.monthlyRent) + '</div></div><span class="badge ' + (rp ? 'badge-green' : 'badge-red') + '">' + (rp ? '✅ जमा' : '❌ बाकी') + '</span></div>' +
-              '<div class="grid grid-2 gap-2">' + (rp ? '<button type="button" class="btn-main btn-sm" onclick="APP.openRec(\'' + esc(rp.id) + '\')">🧾 पावती</button><button type="button" class="btn-red btn-sm" onclick="APP.delRent(\'' + esc(rp.id) + '\')">🗑️ रद्द</button>' : '<button type="button" class="btn-main btn-sm" onclick="APP.openRentMod(\'' + esc(st.id) + '\')">💰 जमा करा</button><a href="' + rem + '" target="_blank" rel="noopener" class="btn btn-green btn-sm">📲 रिमाइंडर</a>') + '</div></div>';
-          }).join('');
+              '<div class="grid grid-2 gap-2">' + (rp ? '<button type="button" class="btn-main btn-sm" data-id="' + esc(rp.id) + '" onclick="APP.openRec(this.dataset.id)">🧾 पावती</button><button type="button" class="btn-red btn-sm" data-id="' + esc(rp.id) + '" onclick="APP.delRent(this.dataset.id)">🗑️ रद्द</button>' : '<button type="button" class="btn-main btn-sm" data-id="' + esc(st.id) + '" onclick="APP.openRentMod(this.dataset.id)">💰 जमा करा</button><a href="' + rem + '" target="_blank" rel="noopener" class="btn btn-green btn-sm">📲 रिमाइंडर</a>') + '</div></div>';
+          }).join('') : '<div class="card p-4 text-center muted font-bold">नोंद उपलब्ध नाही.</div>');
       } else {
         renderAdminSettings(mc);
       }
@@ -2867,12 +2879,30 @@
       var s = data.settings;
       var orbs = Object.keys(THEMES).map(function (k) {
         var t = THEMES[k], sel = t.id === s.theme;
-        return '<button type="button" class="orb ' + (sel ? 'sel' : '') + '" style="background:linear-gradient(135deg,' + t.light + ',' + t.main + ');" onclick="APP.setTheme(\'' + t.id + '\')">' + (sel ? '✓' : '') + '</button>';
+        return '<button type="button" class="orb ' + (sel ? 'sel' : '') + '" style="background:linear-gradient(135deg,' + t.light + ',' + t.main + ');" data-tid="' + t.id + '" onclick="APP.setTheme(this.dataset.tid)">' + (sel ? '✓' : '') + '</button>';
       }).join('');
       var swatches = MQ_COLORS.map(function (c, i) {
         var sel = s.marqueeColor === c;
         return '<button type="button" class="swatch ' + (sel ? 'sel' : '') + '" style="background:' + c + ';" onclick="APP.setMqCol(' + i + ')">' + (sel ? '✓' : '') + '</button>';
       }).join('');
+
+      var masterCards = !PRESET.isClientClean ? (
+        '<div class="card p-3 stack">' +
+          '<div class="text-sm font-black theme-text">☁️ Firebase, Cloudinary व बॅकअप</div>' +
+          '<div class="flex gap-2"><input id="sHid" class="inp flex-1" value="' + esc(s.hostelId) + '" /><button type="button" class="btn-amber btn-sm" onclick="APP.genHid()">🎲 नवीन ID</button></div>' +
+          '<button type="button" class="btn-green w-full" onclick="APP.restoreById()">☁️ ID ने डेटा परत आणा</button>' +
+          '<input id="sFb" class="inp" value="' + esc(s.firebaseUrl) + '" placeholder="Firebase URL" />' +
+          '<div class="grid grid-2 gap-2"><input id="sCn" class="inp" value="' + esc(s.cloudName) + '" placeholder="Cloud Name" /><input id="sUp" class="inp" value="' + esc(s.uploadPreset) + '" placeholder="Upload Preset" /></div>' +
+          '<div class="grid grid-2 gap-2"><button type="button" class="btn-main btn-sm" onclick="APP.saveCloud()">💾 क्लाउड सेव्ह</button><button type="button" class="btn-neutral btn-sm" onclick="APP.forceSync()">🔄 फोर्स सिंक</button></div>' +
+          '<div class="grid grid-2 gap-2"><button type="button" class="btn-neutral btn-sm" onclick="APP.dlJson()">💾 JSON बॅकअप</button><button type="button" class="btn-amber btn-sm" onclick="document.getElementById(\'fJson\').click()">♻️ JSON रिस्टोअर</button></div>' +
+        '</div>' +
+
+        '<div class="card p-3 stack" style="border:2px solid var(--t-main);">' +
+          '<div class="text-sm font-black theme-text">📦 क्लायंटसाठी पूर्ण कोरे HTML एक्सपोर्ट</div>' +
+          '<div class="text-xs muted font-bold">० डेमो विद्यार्थिनी, ० डेमो चौकशी व डेमो लॉगिनशिवाय नवीन युनिक ID सह कोरे अ‍ॅप डाऊनलोड करा.</div>' +
+          '<button type="button" class="btn-main w-full" onclick="APP.exportClean()">📦 कोरे HTML अ‍ॅप डाऊनलोड करा</button>' +
+        '</div>'
+      ) : '';
 
       mc.innerHTML =
         '<div class="card p-3 stack">' +
@@ -2908,7 +2938,7 @@
         '<div id="secRules" class="card p-3 stack">' +
           '<div class="flex justify-between items-center"><span class="text-sm font-black theme-text">🛡️ सुरक्षितता व शिस्त नियम</span><button type="button" class="btn-main btn-sm" onclick="APP.openRuleMod(\'\')">➕ नियम</button></div>' +
           data.rules.map(function (r, i) {
-            return '<div class="card p-2 flex justify-between items-center gap-2"><div class="min-w-0 flex-1"><div class="text-xs font-black truncate">' + esc(r.icon) + ' ' + esc(r.title) + '</div><div class="text-xs muted truncate">' + esc(r.desc) + '</div></div><div class="flex gap-1"><button type="button" class="btn-neutral btn-sm" onclick="APP.mvRule(' + i + ',-1)">⬆️</button><button type="button" class="btn-amber btn-sm" onclick="APP.openRuleMod(\'' + esc(r.id) + '\')">✏️</button><button type="button" class="btn-red btn-sm" onclick="APP.delRule(\'' + esc(r.id) + '\')">🗑️</button></div></div>';
+            return '<div class="card p-2 flex justify-between items-center gap-2"><div class="min-w-0 flex-1"><div class="text-xs font-black truncate">' + esc(r.icon) + ' ' + esc(r.title) + '</div><div class="text-xs muted truncate">' + esc(r.desc) + '</div></div><div class="flex gap-1"><button type="button" class="btn-neutral btn-sm" onclick="APP.mvRule(' + i + ',-1)">⬆️</button><button type="button" class="btn-neutral btn-sm" onclick="APP.mvRule(' + i + ',1)">⬇️</button><button type="button" class="btn-amber btn-sm" data-id="' + esc(r.id) + '" onclick="APP.openRuleMod(this.dataset.id)">✏️</button><button type="button" class="btn-red btn-sm" data-id="' + esc(r.id) + '" onclick="APP.delRule(this.dataset.id)">🗑️</button></div></div>';
           }).join('') +
         '</div>' +
 
@@ -2924,25 +2954,11 @@
           '<button type="button" class="btn-purple w-full" onclick="document.getElementById(\'fGal\').click()">📷 फोन गॅलरीमधून फोटो निवडा</button>' +
           (ui.uploadMsg ? '<div class="badge badge-green w-full justify-center">' + esc(ui.uploadMsg) + '</div>' : '') +
           data.gallery.map(function (g, i) {
-            return '<div class="card p-2 flex items-center gap-2"><img src="' + esc(g.url) + '" style="width:80px;height:60px;border-radius:8px;object-fit:cover;flex-shrink:0;" onerror="this.onerror=null;this.src=window.__H_FALLBACK;" /><div class="min-w-0 flex-1"><div class="text-xs font-black truncate">' + esc(g.title) + '</div><div class="text-xs muted">' + esc(g.category) + '</div></div><div class="flex gap-1"><button type="button" class="btn-neutral btn-sm" onclick="APP.mvGal(' + i + ',-1)">⬆️</button><button type="button" class="btn-red btn-sm" onclick="APP.delGal(\'' + esc(g.id) + '\')">🗑️</button></div></div>';
+            return '<div class="card p-2 flex items-center gap-2"><img src="' + esc(g.url) + '" style="width:80px;height:60px;border-radius:8px;object-fit:cover;flex-shrink:0;" onerror="this.onerror=null;this.src=window.__H_FALLBACK;" /><div class="min-w-0 flex-1"><div class="text-xs font-black truncate">' + esc(g.title) + '</div><div class="text-xs muted">' + esc(g.category) + '</div></div><div class="flex gap-1"><button type="button" class="btn-neutral btn-sm" onclick="APP.mvGal(' + i + ',-1)">⬆️</button><button type="button" class="btn-amber btn-sm" data-id="' + esc(g.id) + '" onclick="APP.openGalMod(this.dataset.id)">✏️</button><button type="button" class="btn-red btn-sm" data-id="' + esc(g.id) + '" onclick="APP.delGal(this.dataset.id)">🗑️</button></div></div>';
           }).join('') +
         '</div>' +
 
-        '<div class="card p-3 stack">' +
-          '<div class="text-sm font-black theme-text">☁️ Firebase, Cloudinary व बॅकअप</div>' +
-          '<div class="flex gap-2"><input id="sHid" class="inp flex-1" value="' + esc(s.hostelId) + '" /><button type="button" class="btn-amber btn-sm" onclick="APP.genHid()">🎲 नवीन ID</button></div>' +
-          '<button type="button" class="btn-green w-full" onclick="APP.restoreById()">☁️ ID ने डेटा परत आणा</button>' +
-          '<input id="sFb" class="inp" value="' + esc(s.firebaseUrl) + '" placeholder="Firebase URL" />' +
-          '<div class="grid grid-2 gap-2"><input id="sCn" class="inp" value="' + esc(s.cloudName) + '" placeholder="Cloud Name" /><input id="sUp" class="inp" value="' + esc(s.uploadPreset) + '" placeholder="Upload Preset" /></div>' +
-          '<div class="grid grid-2 gap-2"><button type="button" class="btn-main btn-sm" onclick="APP.saveCloud()">💾 क्लाउड सेव्ह</button><button type="button" class="btn-neutral btn-sm" onclick="APP.forceSync()">🔄 फोर्स सिंक</button></div>' +
-          '<div class="grid grid-2 gap-2"><button type="button" class="btn-neutral btn-sm" onclick="APP.dlJson()">💾 JSON बॅकअप</button><button type="button" class="btn-amber btn-sm" onclick="document.getElementById(\'fJson\').click()">♻️ JSON रिस्टोअर</button></div>' +
-        '</div>' +
-
-        '<div class="card p-3 stack" style="border:2px solid var(--t-main);">' +
-          '<div class="text-sm font-black theme-text">📦 क्लायंटसाठी पूर्ण कोरे HTML एक्सपोर्ट</div>' +
-          '<div class="text-xs muted font-bold">० डेमो विद्यार्थिनी, ० डेमो चौकशी व डेमो लॉगिनशिवाय नवीन युनिक ID सह कोरे अ‍ॅप डाऊनलोड करा.</div>' +
-          '<button type="button" class="btn-main w-full" onclick="APP.exportClean()">📦 कोरे HTML अ‍ॅप डाऊनलोड करा</button>' +
-        '</div>';
+        masterCards;
     }
 
     function renderStudent(mc) {
@@ -2960,7 +2976,7 @@
       } else if (ui.stuTab === 'rent') {
         var rs = data.rents.filter(function (r) { return r.studentId === st.id; });
         mc.innerHTML = '<div class="card p-3 flex justify-between"><span class="text-sm font-black theme-text">💰 माझे भाडे</span><span class="badge">' + fmtINR(st.monthlyRent) + '/महिना</span></div>' +
-          (rs.map(function (rp) { return '<div class="card p-3 flex justify-between items-center"><div><div class="text-sm font-black">' + esc(rp.month) + ' • ' + fmtINR(rp.amount) + '</div><div class="text-xs muted">' + fmtDate(rp.date) + '</div></div><button type="button" class="btn-main btn-sm" onclick="APP.openRec(\'' + esc(rp.id) + '\')">🧾 पावती</button></div>'; }).join('') || '<div class="card p-4 text-center muted">पावती नोंद नाही.</div>');
+          (rs.map(function (rp) { return '<div class="card p-3 flex justify-between items-center"><div><div class="text-sm font-black">' + esc(rp.month) + ' • ' + fmtINR(rp.amount) + '</div><div class="text-xs muted">' + fmtDate(rp.date) + '</div></div><button type="button" class="btn-main btn-sm" data-id="' + esc(rp.id) + '" onclick="APP.openRec(this.dataset.id)">🧾 पावती</button></div>'; }).join('') || '<div class="card p-4 text-center muted">पावती नोंद नाही.</div>');
       } else if (ui.stuTab === 'mess') {
         mc.innerHTML = messHTML() + '<div class="card p-3 stack-sm"><div class="text-sm font-black theme-text">🛡️ नियम</div>' + rulesHTML(0) + '</div>';
       } else {
@@ -2985,7 +3001,7 @@
       } else if (ui.parTab === 'rent') {
         var rs = data.rents.filter(function (r) { return r.studentId === st.id; });
         mc.innerHTML = '<div class="card p-3 flex justify-between"><span class="text-sm font-black theme-text">💰 भाडे तपशील</span><span class="badge">' + fmtINR(st.monthlyRent) + '/महिना</span></div>' +
-          (rs.map(function (rp) { return '<div class="card p-3 flex justify-between items-center"><div><div class="text-sm font-black">' + esc(rp.month) + ' • ' + fmtINR(rp.amount) + '</div><div class="text-xs muted">' + fmtDate(rp.date) + '</div></div><button type="button" class="btn-main btn-sm" onclick="APP.openRec(\'' + esc(rp.id) + '\')">🧾 पावती</button></div>'; }).join('') || '<div class="card p-4 text-center muted">पावती नोंद नाही.</div>');
+          (rs.map(function (rp) { return '<div class="card p-3 flex justify-between items-center"><div><div class="text-sm font-black">' + esc(rp.month) + ' • ' + fmtINR(rp.amount) + '</div><div class="text-xs muted">' + fmtDate(rp.date) + '</div></div><button type="button" class="btn-main btn-sm" data-id="' + esc(rp.id) + '" onclick="APP.openRec(this.dataset.id)">🧾 पावती</button></div>'; }).join('') || '<div class="card p-4 text-center muted">पावती नोंद नाही.</div>');
       } else if (ui.parTab === 'rules') {
         mc.innerHTML = '<div class="card p-3 stack-sm"><div class="text-sm font-black theme-text">🛡️ नियम</div>' + rulesHTML(0) + '</div>' + messHTML();
       } else {
@@ -3067,7 +3083,7 @@
             '<div id="hdrLogo" class="logo-circle">🏠</div>' +
             '<div class="min-w-0 flex-1"><h1 id="hdrName" class="text-base font-black truncate" style="margin:0;"></h1><p id="hdrSub" class="text-xs font-bold truncate" style="margin:0;opacity:0.92;"></p></div>' +
           '</div>' +
-          '<div class="flex items-center gap-1 shrink-0"><span id="syncPill" class="sync-badge" onclick="APP.forceSync()">🔄 सिंक</span><button id="hdrOut" type="button" class="hidden btn-glass" onclick="APP.logout()">🚪 बाहेर</button></div>' +
+          '<div class="flex items-center gap-1 shrink-0"><button id="syncPill" type="button" class="sync-badge" onclick="APP.forceSync()">🔄 सिंक</button><button id="hdrOut" type="button" class="hidden btn-glass" onclick="APP.logout()">🚪 बाहेर</button></div>' +
         '</header>' +
 
         '<div id="mqSlot"></div>' +
@@ -3097,6 +3113,8 @@
         '<div id="mRule" class="hidden modal-bg"><div class="modal-box"><div class="modal-hdr"><strong>🛡️ नियम</strong><button type="button" class="btn-glass" onclick="APP.closeM(\'mRule\')">✕</button></div><div class="modal-body stack"><input type="hidden" id="rlId" /><select id="rlIco" class="inp">' + RULE_ICOS.map(function (ic) { return '<option value="' + ic + '">' + ic + '</option>'; }).join('') + '</select><input id="rlT" class="inp" placeholder="शीर्षक *" /><textarea id="rlD" class="inp" placeholder="तपशील *"></textarea></div><div class="modal-ftr"><button type="button" class="btn-neutral btn-sm" onclick="APP.closeM(\'mRule\')">रद्द</button><button type="button" class="btn-main btn-sm" onclick="APP.saveRule()">सेव्ह ✓</button></div></div></div>' +
 
         '<div id="mMess" class="hidden modal-bg"><div class="modal-box"><div class="modal-hdr"><strong id="mMessT">🍽️ मेस मेनू</strong><button type="button" class="btn-glass" onclick="APP.closeM(\'mMess\')">✕</button></div><div class="modal-body stack"><input type="hidden" id="msI" /><input id="msB" class="inp" placeholder="नाश्ता" /><input id="msL" class="inp" placeholder="दुपारचे जेवण" /><input id="msD" class="inp" placeholder="रात्रीचे जेवण" /></div><div class="modal-ftr"><button type="button" class="btn-neutral btn-sm" onclick="APP.closeM(\'mMess\')">रद्द</button><button type="button" class="btn-main btn-sm" onclick="APP.saveMess()">सेव्ह ✓</button></div></div></div>' +
+
+        '<div id="mGal" class="hidden modal-bg"><div class="modal-box"><div class="modal-hdr"><strong>📸 फोटो माहिती बदला</strong><button type="button" class="btn-glass" onclick="APP.closeM(\'mGal\')">✕</button></div><div class="modal-body stack"><input type="hidden" id="glId" /><select id="glCat" class="inp">' + GAL_CATS.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') + '</select><input id="glT" class="inp" placeholder="फोटो शीर्षक *" /></div><div class="modal-ftr"><button type="button" class="btn-neutral btn-sm" onclick="APP.closeM(\'mGal\')">रद्द</button><button type="button" class="btn-main btn-sm" onclick="APP.saveGalMeta()">सेव्ह ✓</button></div></div></div>' +
 
         '<div id="lbEl" class="hidden lightbox-bg"></div>' +
         '<div id="toastEl" class="toast"></div>';
@@ -3307,6 +3325,22 @@
       toggleFit: function () { ui.fitContain = !ui.fitContain; render(true); },
       openLightbox: function () { ui.lightbox = true; renderLightbox(); },
       closeLightbox: function () { ui.lightbox = false; renderLightbox(); },
+      openGalMod: function (id) {
+        var g = data.gallery.find(function (x) { return x.id === id; });
+        if (!g) return;
+        document.getElementById('glId').value = g.id;
+        document.getElementById('glCat').value = g.category || 'इमारत';
+        document.getElementById('glT').value = g.title || '';
+        document.getElementById('mGal').classList.remove('hidden');
+      },
+      saveGalMeta: function () {
+        var id = document.getElementById('glId').value;
+        var g = data.gallery.find(function (x) { return x.id === id; });
+        if (!g) return;
+        g.category = document.getElementById('glCat').value || 'इमारत';
+        g.title = (document.getElementById('glT').value || '').trim() || 'हॉस्टेल फोटो';
+        saveChange(); window.APP.closeM('mGal'); render(true); toast('फोटो माहिती सेव्ह झाली!');
+      },
       mvGal: function (i, d) { var n = i + d; if (n < 0 || n >= data.gallery.length) return; var t = data.gallery[i]; data.gallery[i] = data.gallery[n]; data.gallery[n] = t; saveChange(); render(true); },
       delGal: function (id) { data.gallery = data.gallery.filter(function (x) { return x.id !== id; }); saveChange(); render(true); },
 
@@ -3347,7 +3381,12 @@
         var id = document.getElementById('rlId').value, t = document.getElementById('rlT').value.trim(), d = document.getElementById('rlD').value.trim();
         if (!t || !d) { toast('शीर्षक व तपशील भरा.'); return; }
         var obj = { id: id || ('rl' + Date.now()), icon: document.getElementById('rlIco').value, title: t, desc: d };
-        if (id) { var i = data.rules.findIndex(function (x) { return x.id === id; }); if (i !== -1) data.rules[i] = obj; } else data.rules.push(obj);
+        if (id) {
+          var i = data.rules.findIndex(function (x) { return x.id === id; });
+          if (i !== -1) data.rules[i] = obj;
+        } else {
+          data.rules.push(obj);
+        }
         saveChange(); window.APP.closeM('mRule'); render(true); toast('नियम सेव्ह झाला!');
       },
       mvRule: function (i, d) { var n = i + d; if (n < 0 || n >= data.rules.length) return; var t = data.rules[i]; data.rules[i] = data.rules[n]; data.rules[n] = t; saveChange(); render(true); },
@@ -3369,59 +3408,52 @@
         data.messMenu[i].dinner = document.getElementById('msD').value.trim();
         saveChange(); window.APP.closeM('mMess'); render(true); toast('मेस मेनू सेव्ह झाला!');
       },
+
+      // Master Cloud & Restore
       genHid: function () {
         data.settings.hostelId = 'hostel_' + Math.floor(1000 + Math.random() * 9000);
         SafeStore.set(PRESET.storageKey, JSON.stringify(data));
         render(true); startSyncEngine(); toast('नवीन ID: ' + data.settings.hostelId);
       },
-      saveCloud: function () {
-        data.settings.hostelId = cleanId(document.getElementById('sHid').value);
-        data.settings.firebaseUrl = document.getElementById('sFb').value.trim().replace(/\/+$/, '');
-        data.settings.cloudName = document.getElementById('sCn').value.trim() || 'iaivjboj';
-        data.settings.uploadPreset = document.getElementById('sUp').value.trim() || 'mduo1uij';
-        SafeStore.set(PRESET.storageKey, JSON.stringify(data));
-        startSyncEngine(); toast('क्लाउड सेटिंग्ज सेव्ह झाल्या!');
-      },
-      forceSync: function () { pullCloud(false, true); },
       restoreById: async function () {
-        var hidEl = document.getElementById('sHid');
+        var idEl = document.getElementById('sHid');
         var fbEl = document.getElementById('sFb');
-        var hid = cleanId(hidEl ? hidEl.value : data.settings.hostelId);
-        var fbUrl = String((fbEl ? fbEl.value : '') || data.settings.firebaseUrl || '').trim().replace(/\/+$/, '');
-        if (!fbUrl) { toast('❌ Firebase URL टाका.'); return; }
+        var hid = cleanId(idEl ? idEl.value : data.settings.hostelId);
+        var fb = String(fbEl ? fbEl.value : data.settings.firebaseUrl).trim().replace(/\/+$/, '') || DEFAULT_FB_URL;
         data.settings.hostelId = hid;
-        data.settings.firebaseUrl = fbUrl;
+        data.settings.firebaseUrl = fb;
         SafeStore.set(PRESET.storageKey, JSON.stringify(data));
         toast('⏳ क्लाउडवरून डेटा आणत आहे...');
         try {
-          var found = null;
-          var r1 = await fetch(fbUrl + '/hostel_clients/' + hid + '.json', { cache: 'no-store' });
-          if (r1.ok) found = await r1.json();
-          if (!found) {
-            var r2 = await fetch(fbUrl + '/' + hid + '.json', { cache: 'no-store' });
-            if (r2.ok) found = await r2.json();
+          var r = await fetch(fb + '/hostel_clients/' + hid + '.json', { cache: 'no-store' });
+          var j = r.ok ? await r.json() : null;
+          if (!j || typeof j !== 'object') {
+            var r2 = await fetch(fb + '/' + hid + '.json', { cache: 'no-store' });
+            j = r2.ok ? await r2.json() : null;
           }
-          if (found && typeof found === 'object' && (found.settings || found.rooms || found.students)) {
-            data = normalizeData(found);
-            data.settings.hostelId = hid;
-            data.settings.firebaseUrl = fbUrl;
-            sync.lastTs = Number(data._updatedAt) || Date.now();
-            sync.dirty = false;
-            sync.pending = null;
-            SafeStore.set(PRESET.storageKey, JSON.stringify(data));
-            SafeStore.set(PRESET.storageKey + '_d', '0');
-            applyTheme(data.settings.theme || 'rose');
-            showUpdatePill(false);
+          if (j && typeof j === 'object' && (j.settings || j.rooms || j.students)) {
+            if (!j.settings) j.settings = {};
+            j.settings.hostelId = hid;
+            j.settings.firebaseUrl = fb;
+            applyRemote(j, true);
             startSyncEngine();
-            render(true);
-            toast('✅ "' + hid + '" चा डेटा परत आला!');
+            toast('✅ ID (' + hid + ') चा डेटा यशस्वीरित्या परत आला!');
           } else {
             toast('⚠️ या ID वर क्लाउड डेटा सापडला नाही.');
           }
         } catch (e) {
-          toast('❌ क्लाउड सर्व्हरशी संपर्क होऊ शकला नाही.');
+          toast('❌ क्लाउडशी संपर्क झाला नाही.');
         }
       },
+      saveCloud: function () {
+        data.settings.hostelId = cleanId(document.getElementById('sHid').value);
+        data.settings.firebaseUrl = document.getElementById('sFb').value.trim().replace(/\/+$/, '') || DEFAULT_FB_URL;
+        data.settings.cloudName = document.getElementById('sCn').value.trim() || DEFAULT_CLOUD_NAME;
+        data.settings.uploadPreset = document.getElementById('sUp').value.trim() || DEFAULT_UPLOAD_PRESET;
+        SafeStore.set(PRESET.storageKey, JSON.stringify(data));
+        startSyncEngine(); toast('क्लाउड सेटिंग्ज सेव्ह झाल्या!');
+      },
+      forceSync: function () { pullCloud(false, true); },
       dlJson: function () {
         var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         var u = URL.createObjectURL(blob), a = document.createElement('a');
@@ -3432,9 +3464,14 @@
       exportClean: function () {
         var s = data.settings;
         var hid = cleanId(s.hostelId);
-        if (hid === 'savali_hostel_demo' || hid === 'savali_girls_hostel_demo') {
+        if (hid === DEFAULT_DEMO_ID || hid === 'savali_girls_hostel_demo') {
           hid = 'hostel_' + Date.now().toString(36).slice(-5);
         }
+        var fbUrl = String(s.firebaseUrl || '').trim().replace(/\/+$/, '') || PRESET.firebaseUrl || DEFAULT_FB_URL;
+        var cn = String(s.cloudName || '').trim() || PRESET.cloudName || DEFAULT_CLOUD_NAME;
+        var up = String(s.uploadPreset || '').trim() || PRESET.uploadPreset || DEFAULT_UPLOAD_PRESET;
+        var cleanGal = (data.gallery || []).filter(function (g) { return g.url && g.url.indexOf('data:image/svg+xml') !== 0; });
+
         var cfg = {
           isClientClean: true,
           storageKey: 'hostel_client_' + hid,
@@ -3442,10 +3479,11 @@
           marqueeEnabled: !!s.marqueeEnabled, marqueeText: s.marqueeText, marqueeColor: s.marqueeColor,
           wardenName: s.wardenName, wardenRole: s.wardenRole, wardenPhone: s.wardenPhone, wardenWhatsapp: s.wardenWhatsapp,
           visitingHours: s.visitingHours, address: s.address,
-          firebaseUrl: s.firebaseUrl, hostelId: hid, cloudName: s.cloudName, uploadPreset: s.uploadPreset,
+          firebaseUrl: fbUrl, hostelId: hid, cloudName: cn, uploadPreset: up,
           rooms: data.rooms, rules: data.rules, messMenu: data.messMenu,
-          gallery: (data.gallery || []).filter(function (g) { return g.url && g.url.indexOf('data:image/svg+xml') !== 0; })
+          gallery: cleanGal
         };
+
         var clone = document.documentElement.cloneNode(true);
         var pEl = clone.querySelector('#hostel-client-preset');
         if (pEl) pEl.textContent = '\n  ' + JSON.stringify(cfg, null, 2).replace(/</g, '\\u003c') + '\n  ';
@@ -3458,7 +3496,29 @@
         a.href = u; a.download = 'hostel_client_' + hid + '.html';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
-        toast('📦 कोरे क्लायंट अ‍ॅप डाऊनलोड झाले! (ID: ' + hid + ')');
+
+        // Seed Firebase node in background so real-time sync is immediately live
+        var seed = {
+          _updatedAt: Date.now(),
+          _syncBy: DEV_ID,
+          settings: {
+            hostelName: cfg.hostelName, hostelSub: cfg.hostelSub, logo: cfg.logo, theme: cfg.theme, directorPin: cfg.directorPin,
+            marqueeEnabled: cfg.marqueeEnabled, marqueeText: cfg.marqueeText, marqueeColor: cfg.marqueeColor,
+            wardenName: cfg.wardenName, wardenRole: cfg.wardenRole, wardenPhone: cfg.wardenPhone, wardenWhatsapp: cfg.wardenWhatsapp,
+            visitingHours: cfg.visitingHours, address: cfg.address,
+            firebaseUrl: fbUrl, hostelId: hid, cloudName: cn, uploadPreset: up
+          },
+          rooms: cfg.rooms,
+          students: [], rents: [], leaves: [], inquiries: [], nightRollCall: {},
+          messMenu: cfg.messMenu, rules: cfg.rules, gallery: cleanGal
+        };
+        fetch(fbUrl + '/hostel_clients/' + hid + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(seed)
+        }).catch(function () {});
+
+        toast('📦 कोरे क्लायंट अ‍ॅप डाऊनलोड व ऑनलाइन सेट झाले! (ID: ' + hid + ')');
       }
     };
 
@@ -3475,19 +3535,24 @@
           sync.scrollTmr = setTimeout(function () {
             sync.scrolling = false;
             if (sync.pending && !isTyping()) window.APP.applyPending();
-          }, 1000);
+          }, 900);
         }, { passive: true });
 
         document.addEventListener('focusout', function () {
           setTimeout(function () { if (sync.pending && !isTyping()) window.APP.applyPending(); }, 150);
         });
 
-        window.addEventListener('online', function () { startSyncEngine(); });
+        window.addEventListener('online', function () {
+          if (sync.dirty) pushCloud(true);
+          pullCloud(true, false);
+          connectSSE();
+        });
 
         document.addEventListener('visibilitychange', function () {
           if (!document.hidden && navigator.onLine) {
-            if (sync.dirty && !sync.pushing) pushCloud(true);
-            else pullCloud(true, false);
+            if (sync.dirty) pushCloud(true);
+            pullCloud(true, false);
+            if (!sync.sse) connectSSE();
           }
         });
 
